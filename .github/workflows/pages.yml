@@ -55,7 +55,8 @@ jobs:
           for id in $ids; do
             python build.py "$id" "_site/$id/index.html"
           done
-          cp "_site/$(echo "$ids" | head -1)/index.html" _site/index.html
+          # Landing page at the site root, plus the leagues.json the pages' league selector reads.
+          python build.py --landing _site
 
       - uses: actions/upload-pages-artifact@v3
         with:

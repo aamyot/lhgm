@@ -20,7 +20,9 @@ h1{font:700 clamp(32px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .chip{font:600 14px Barlow,sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip:focus-visible,th button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.lg{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:600 14px Barlow,sans-serif;color:var(--mute)}.lg[hidden]{display:none}.lg label{display:flex;align-items:center;gap:8px}.lg a{color:var(--blue)}.lg a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{font:600 15px Barlow,sans-serif;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.chip:focus-visible,th button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 input{font:16px Barlow,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:min(320px,100%)}
 .count{color:var(--mute);font-size:14px}
@@ -51,6 +53,7 @@ tr.det>td{padding:4px 12px 16px 40px;background:light-dark(#f3f6f9,#111b29);whit
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 8px}.hide-s{display:none}tr.det>td{padding:4px 6px 12px}}
 </style></head><body>
 <header><div class="band">
+<div class="lg" id="lgw" hidden><a id="all" href="../">All leagues</a><span aria-hidden="true">·</span><label>League <select id="lg"></select></label></div>
 <h1>__CATEGORY__ player stats</h1>
 <p class="sub">__OFFICE__ · regular season __SEASON__ · <span id="ng"></span> league games through __ASOF__</p>
 </div></header>
@@ -126,5 +129,20 @@ function gdraw(){
 }
 
 draw();
+{
+// League selector and "All leagues" link: lists every published league from the site's leagues.json.
+// League pages live at /<id>/ under the landing page; find the site root relative to this page.
+// Stays hidden where there's no leagues.json (a local build, the Claude artifact).
+const ID=__LEAGUE_ID__,base=/\/\d+\/(index\.html)?$/.test(location.pathname)?'../':'./';
+fetch(base+'leagues.json').then(r=>r.ok?r.json():[]).then(L=>{
+  if(!L.length)return;
+  const dup=n=>L.filter(l=>l.name===n).length>1;
+  const sel=document.getElementById('lg');
+  sel.innerHTML=L.map(l=>`<option value="${l.id}"${l.id===ID?' selected':''}>${esc(l.name+(dup(l.name)?' · '+l.season:''))}</option>`).join('');
+  sel.addEventListener('change',()=>{location.href=base+sel.value+'/'});
+  document.getElementById('all').href=base;
+  document.getElementById('lgw').hidden=false;
+}).catch(()=>{});
+}
 }
 </script></body></html>

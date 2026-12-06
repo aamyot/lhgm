@@ -5,6 +5,7 @@ Usage:
     python3 build.py                         # default league, writes index.html next to this file
     python3 build.py 198707 site/index.html  # any league schedule id, any output path
     SPORDLE_KEY=... python3 build.py         # if the site's API key has changed
+    python3 build.py --landing _site         # after building each league in leagues.txt to _site/<id>/
 
 Counts league-season games only (the U15 AA schedule), so tournaments and
 exhibitions are left out. Standard library only, no installs needed.
@@ -265,9 +266,28 @@ def main():
         html.replace("__CATEGORY__", category)
         .replace("__OFFICE__", office)
         .replace("__SEASON__", season)
+        .replace("__LEAGUE_ID__", str(schedule_id))
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
+    # Sidecar for the league selector: the workflow merges these into leagues.json.
+    top = max((r[3] + r[4] for r in rows), default=0)
+    leaders = [
+        [r[2], data["teams"][r[0]][0]] for r in rows if top and r[3] + r[4] == top
+    ]
+    league = {
+        "id": schedule_id,
+        "name": category,
+        "season": season,
+        "office": office,
+        "games": len(played),
+        "scheduled": len(sched),
+        "teams": len(teams),
+        "asof": asof,
+        "top": top,
+        "leaders": sorted(leaders),
+    }
+    (out.parent / "league.json").write_text(json.dumps(league, ensure_ascii=False))
     for w in warnings:
         print("WARNING:", w)
     print(
@@ -275,5 +295,30 @@ def main():
     )
 
 
+def landing(site):
+    """Write the site's landing page and leagues.json from each league's league.json, in leagues.txt order."""
+    site = Path(site)
+    ids = [
+        l.split()[0]
+        for l in (HERE / "leagues.txt").read_text().splitlines()
+        if l.strip() and l.split()[0].isdigit()
+    ]
+    leagues = [json.loads((site / i / "league.json").read_text()) for i in ids]
+    (site / "leagues.json").write_text(json.dumps(leagues, ensure_ascii=False))
+    html = (HERE / "landing.html").read_text()
+    html = html.replace(
+        "__LEAGUES__",
+        json.dumps(leagues, separators=(",", ":"), ensure_ascii=False).replace(
+            "</", "<\\/"
+        ),
+    )
+    html = html.replace("__OFFICE__", leagues[0]["office"] if leagues else "")
+    (site / "index.html").write_text(html)
+    print(f"Wrote {site / 'index.html'}: {len(leagues)} leagues.")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--landing"]:
+        landing(sys.argv[2] if len(sys.argv) > 2 else HERE / "_site")
+    else:
+        main()

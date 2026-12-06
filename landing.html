@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LHGM Player Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Landing page: one card per published league, same look as the stats pages (template.html). */
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fb,#0e1520);--panel:light-dark(#fff,#162131);--ink:light-dark(#0f1b2d,#e8eef6);--mute:light-dark(#5b6878,#9aa8b9);--line:light-dark(#dde3ea,#26344a);--red:#d7262f;--blue:light-dark(#1d4ed8,#6ea0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{border-bottom:4px solid var(--red);background:var(--panel)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;list-style:none;margin:0;padding:0}
+a.card{display:flex;flex-direction:column;gap:10px;height:100%;padding:20px 22px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:12px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--ink);border-top-color:var(--red);transform:translateY(-2px)}
+a.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
+h2{font:700 34px/1 "Barlow Condensed",sans-serif;margin:0}
+.season{color:var(--mute);font-size:14px;margin:-6px 0 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:4px 0 0;font-size:15px}
+dt{color:var(--mute)}.tm{color:var(--mute);font-size:14px}dd{margin:0;font-variant-numeric:tabular-nums}
+dd b{font:700 18px "Barlow Condensed",sans-serif;color:var(--red);margin-left:4px}
+.go{margin-top:auto;padding-top:6px;font-weight:600;color:var(--blue)}
+.note{color:var(--mute);font-size:14px;margin-top:20px}
+</style></head><body>
+<header><div class="band">
+<h1>LHGM player stats</h1>
+<p class="sub">__OFFICE__ · skater points, goalie records and game logs, league games only</p>
+</div></header>
+<main class="band">
+<ul class="grid" id="grid"></ul>
+<p class="note">Updated every morning from the game sheets on Spordle. Tournaments and exhibitions aren't counted.</p>
+</main>
+<script>
+{
+const L=__LEAGUES__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const leader=l=>!l.top?'—':l.leaders.length>2?`${l.leaders.length} players tied <b>${l.top} PTS</b>`:l.leaders.map(([n,t])=>`${esc(n)} <span class="tm">(${esc(t)})</span>`).join(', ')+` <b>${l.top} PTS</b>`;
+document.getElementById('grid').innerHTML=L.map(l=>`<li><a class="card" href="${l.id}/">
+<h2>${esc(l.name)}</h2>
+<p class="season">Regular season ${esc(l.season)}</p>
+<dl><dt>Games</dt><dd>${l.games} of ${l.scheduled} played</dd>
+<dt>Through</dt><dd>${esc(l.asof)}</dd>
+<dt>Teams</dt><dd>${l.teams}</dd>
+<dt>Top scorer</dt><dd>${leader(l)}</dd></dl>
+<span class="go">See stats →</span></a></li>`).join('');
+}
+</script></body></html>
