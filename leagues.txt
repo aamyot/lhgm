@@ -1,4 +1,7 @@
 # League schedule ids to publish, one per line. Each is served at /<id>/.
 # The site root is a landing page listing them, in this order.
-198707
+198714
 198713
+198707
+198709
+
