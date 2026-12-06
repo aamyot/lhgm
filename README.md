@@ -18,8 +18,11 @@ machine can't make HTTPS connections because its openssl library is missing.
 
 ## Update the published page
 
-GitHub Pages: `.github/workflows/pages.yml` runs `build.py` and publishes `index.html`
-on every push to `main`, daily at 10:00 UTC, and on demand (Actions tab → "Run workflow").
+GitHub Pages: `.github/workflows/pages.yml` builds one page per league listed in `leagues.txt`
+and publishes each at `/<league id>/` (the first league is also at the site root). It runs on every
+push to `main`, daily at 10:00 UTC, and on demand (Actions tab → "Run workflow"). To publish another
+league, run it on demand with that league's schedule id: the workflow adds the id to `leagues.txt`
+and it gets rebuilt every day after that. To stop publishing a league, delete its line.
 One-time setup: repo Settings → Pages → Source: "GitHub Actions". If the API key changes,
 add the new one as a repo secret named `SPORDLE_KEY`.
 
@@ -42,10 +45,14 @@ Or paste the new key into `KEY` in `build.py`.
 ## Files
 
 - `build.py`: fetches the data and writes `index.html` (Python standard library only)
-- `template.html`: the page; data goes in at `__DATA__`, the date at `__ASOF__`
+- `template.html`: the page; data goes in at `__DATA__`, the date at `__ASOF__`, the league at
+  `__CATEGORY__`, `__OFFICE__` and `__SEASON__`
 - `get_key.js`: fetches a fresh API key through Chrome
+- `leagues.txt`: league schedule ids the GitHub workflow publishes
 - `index.html`: the output
 
 ## Other seasons or divisions
 
-Change `SCHEDULE_ID` in `build.py`. The 2026-27 U15 AA league schedule is `198707`.
+Pass the league schedule id: `./build.py <id>` (writes `index.html`), or `./build.py <id> <output path>`.
+With no id it uses `198707`, the 2026-27 U15 AA league schedule. The page title, league name and
+season come from Spordle.

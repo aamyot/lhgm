@@ -6,9 +6,14 @@ on:
   schedule:
     - cron: "0 10 * * *" # daily, 5-6am Montréal time
   workflow_dispatch:
+    inputs:
+      league_id:
+        description: "League schedule id to build. A new id is added to leagues.txt and published at /<id>/."
+        required: false
+        default: "198707"
 
 permissions:
-  contents: read
+  contents: write # to add a new league id to leagues.txt
   pages: write
   id-token: write
 
@@ -26,14 +31,31 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build index.html
+      - name: Add league id to leagues.txt
+        if: github.event_name == 'workflow_dispatch' && inputs.league_id != ''
+        env:
+          LEAGUE_ID: ${{ inputs.league_id }}
+        run: |
+          [[ "$LEAGUE_ID" =~ ^[0-9]+$ ]] || { echo "::error::league_id must be a number, got '$LEAGUE_ID'"; exit 1; }
+          if ! grep -qx "$LEAGUE_ID" leagues.txt; then
+            python build.py "$LEAGUE_ID" /tmp/check.html # fail before committing an id with no games
+            echo "$LEAGUE_ID" >> leagues.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Publish league $LEAGUE_ID"
+            git push
+          fi
+
+      - name: Build a page per league
         env:
           # Optional repo secret; build.py falls back to its built-in key when empty.
           SPORDLE_KEY: ${{ secrets.SPORDLE_KEY }}
         run: |
-          python build.py
-          mkdir -p _site
-          cp index.html _site/
+          ids=$(grep -Eo '^[0-9]+' leagues.txt)
+          for id in $ids; do
+            python build.py "$id" "_site/$id/index.html"
+          done
+          cp "_site/$(echo "$ids" | head -1)/index.html" _site/index.html
 
       - uses: actions/upload-pages-artifact@v3
         with:

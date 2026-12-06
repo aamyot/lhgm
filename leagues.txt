@@ -1,0 +1,3 @@
+# League schedule ids to publish, one per line. Each is served at /<id>/.
+# The first one is also served at the site root.
+198707

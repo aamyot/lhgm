@@ -2,8 +2,9 @@
 """Rebuild the U15 AA player-stats page (LHGM) from Spordle's public API.
 
 Usage:
-    python3 build.py                 # writes index.html next to this file
-    SPORDLE_KEY=... python3 build.py # if the site's API key has changed
+    python3 build.py                         # default league, writes index.html next to this file
+    python3 build.py 198707 site/index.html  # any league schedule id, any output path
+    SPORDLE_KEY=... python3 build.py         # if the site's API key has changed
 
 Counts league-season games only (the U15 AA schedule), so tournaments and
 exhibitions are left out. Standard library only, no installs needed.
@@ -14,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCHEDULE_ID = 198707          # LHGM "Under 15 AA" league schedule, 2026-27
+DEFAULT_SCHEDULE_ID = 198707  # LHGM "Under 15 AA" league schedule, 2026-27
 API = "https://pub-api.play.spordle.com/api/sp"
 # Public key the page.spordle.com website sends with every request.
 # If requests start failing with "Invalid Permissions", run: node get_key.js
@@ -45,8 +46,16 @@ def team_name(s):
 
 
 def main():
-    print("Fetching schedule...")
-    sched = get("games", filter={"where": {"scheduleId": SCHEDULE_ID}, "include": ["awayTeam", "homeTeam"], "order": "startTime ASC"})
+    schedule_id = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1] else DEFAULT_SCHEDULE_ID
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "index.html"
+    print(f"Fetching schedule {schedule_id}...")
+    sched = get("games", filter={"where": {"scheduleId": schedule_id}, "include": ["awayTeam", "homeTeam", "category", "office"], "order": "startTime ASC"})
+    if not sched:
+        sys.exit(f"No games found for league schedule {schedule_id}.")
+    first = sched[0]
+    category = (first.get("category") or {}).get("name") or first.get("division") or f"League {schedule_id}"
+    office = ((first.get("office") or {}).get("name") or "").title().replace(" De ", " de ").replace(" Du ", " du ")
+    season = (first.get("seasonId") or "").replace("-", "–")
     now = datetime.now(timezone.utc).isoformat()
     played = [g for g in sched if g.get("score") and g["startTime"] < now and g["status"] != "Cancelled"]
     played.sort(key=lambda g: g["startTime"])
@@ -132,10 +141,12 @@ def main():
     html = (HERE / "template.html").read_text()
     html = html.replace("__DATA__", json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/"))
     html = html.replace("__ASOF__", asof)
-    (HERE / "index.html").write_text(html)
+    html = html.replace("__CATEGORY__", category).replace("__OFFICE__", office).replace("__SEASON__", season)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
     for w in warnings:
         print("WARNING:", w)
-    print(f"Wrote {HERE / 'index.html'}: {len(rows)} skaters, {len(goalies)} goalies, {len(played)} games through {asof}.")
+    print(f"Wrote {out} ({category}): {len(rows)} skaters, {len(goalies)} goalies, {len(played)} games through {asof}.")
 
 
 if __name__ == "__main__":
