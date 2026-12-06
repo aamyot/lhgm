@@ -36,7 +36,7 @@ Aggregation rules worth knowing:
 - `rows` (skaters): `[team, num, name, G, A, aff, GP, log]`, log entries `[gameIdx, G, A, flag]`.
 - `goalies`: `[team, num, name, GP, W, L, T, GA, SO, minutes, log]`, log entries `[gameIdx, GA, decision, minutes, shutout]`.
 
-Template placeholders: `__DATA__` (JSON, `</` escaped), `__ASOF__` (date of the last game played), `__CATEGORY__`, `__OFFICE__`, `__SEASON__`, `__LEAGUE_ID__`. `__CATEGORY__`, `__OFFICE__` and `__SEASON__` come from the first game's Spordle metadata. `team_name()` title-cases team names but keeps listed acronyms (`E.H.L.`, `C.H.A.`, ...) as they are. The template also gives special treatment to the team whose name starts with "Olympique" (`OLY`).
+Template placeholders: `__DATA__` (JSON, `</` escaped), `__ASOF__` (date of the last game played), `__CATEGORY__`, `__OFFICE__`, `__SEASON__`, `__LEAGUE_ID__`. `__CATEGORY__`, `__OFFICE__` and `__SEASON__` come from the first game's Spordle metadata. `team_name()` title-cases team names but keeps listed acronyms (`E.H.L.`, `C.H.A.`, ...) as they are.
 
 ## Publishing
 

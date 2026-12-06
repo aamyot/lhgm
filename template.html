@@ -8,7 +8,7 @@
    PICTURE: the leaders table itself, with a top-10 bar strip
    COLOUR and TYPE: ice white, rink-line red, deep navy; Barlow Condensed for figures
    LAYOUT: modest title, team filter chips, sortable table */
-:root{color-scheme:light dark;--bg:light-dark(#f7f9fb,#0e1520);--panel:light-dark(#fff,#162131);--ink:light-dark(#0f1b2d,#e8eef6);--mute:light-dark(#5b6878,#9aa8b9);--line:light-dark(#dde3ea,#26344a);--red:#d7262f;--blue:light-dark(#1d4ed8,#6ea0ff);--hi:light-dark(#fff4f4,#2a1a20)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fb,#0e1520);--panel:light-dark(#fff,#162131);--ink:light-dark(#0f1b2d,#e8eef6);--mute:light-dark(#5b6878,#9aa8b9);--line:light-dark(#dde3ea,#26344a);--red:#d7262f;--blue:light-dark(#1d4ed8,#6ea0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -38,7 +38,6 @@ td.p{font:700 18px "Barlow Condensed",sans-serif;color:var(--red)}
 td.rk{color:var(--mute);width:3em}
 td.nm{font-weight:600}td.nm small{color:var(--mute);font-weight:400;margin-left:6px}
 td.tm{color:var(--mute)}
-tr.oly td{background:var(--hi)}
 tr.row{cursor:pointer}tr.row:hover td{background:light-dark(#eef3f8,#1c2a3d)}
 .tg{all:unset;cursor:pointer;font-weight:600}.tg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tg::before{content:"▸";display:inline-block;width:1em;color:var(--mute);transition:transform .15s}
@@ -66,13 +65,12 @@ tr.det>td{padding:4px 12px 16px 40px;background:light-dark(#f3f6f9,#111b29);whit
 <h2>Goalies</h2>
 <div class="card scroll"><table><thead><tr id="ghd"></tr></thead><tbody id="gtb"></tbody></table></div>
 <p class="note">GA/GP is goals against divided by games the goalie played in. W-L-T is the decision recorded on the game sheet. When two goalies split a game, both get a game played and only one gets the decision, so a team's goalies can add up to more games than the team played. Two empty-net goals against Black Grizzlies aren't charged to either goalie.</p>
-<p class="note">Goals and assists counted from each game's scoring summary on Spordle, league games only (tournaments and exhibitions left out). GP is games the player dressed for, from the game sheets; games missed through suspension, or for any other reason, aren't counted. Olympique Centre Montréal rows are tinted. A † marks a player listed as an affiliate.</p>
+<p class="note">Goals and assists counted from each game's scoring summary on Spordle, league games only (tournaments and exhibitions left out). GP is games the player dressed for, from the game sheets; games missed through suspension, or for any other reason, aren't counted. A † marks a player listed as an affiliate.</p>
 </main>
 <script>
 {
 const D=__DATA__;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const OLY=D.teams.findIndex(t=>t[0].startsWith('Olympique'));
 const rows=D.rows.map(r=>({t:r[0],num:r[1],name:r[2],g:r[3],a:r[4],p:r[3]+r[4],aff:r[5],gp:r[6],log:new Map(r[7].map(x=>[x[0],x]))})).map(r=>(r.ppg=r.gp?r.p/r.gp:0,r));
 document.getElementById('ng').textContent=D.games;
 const cols=[{k:'rk',l:'#',c:'rk'},{k:'name',l:'Player',c:'nm'},{k:'t',l:'Team',c:'tm'},{k:'gp',l:'GP',c:'n hide-s'},{k:'g',l:'G',c:'n'},{k:'a',l:'A',c:'n'},{k:'p',l:'PTS',c:'n p'},{k:'ppg',l:'PTS/GP',c:'n hide-s'}];
@@ -111,7 +109,7 @@ function draw(){
   let list=rows.filter(r=>(team<0||r.t===team)&&(!q||r.name.toLowerCase().includes(q)));
   const val=r=>sk==='t'?D.teams[r.t][0]:r[sk];
   list.sort((x,y)=>{const a=val(x),b=val(y);let d=typeof a==='string'?a.localeCompare(b):a-b;if(!asc)d=-d;return d||(y.p-x.p)||(y.g-x.g)||x.name.localeCompare(y.name)});
-  document.getElementById('tb').innerHTML=list.map((r,i)=>`<tr class="row${r.t===OLY?' oly':''}${openS.has(r)?' open':''}" data-i="${rows.indexOf(r)}"><td class="rk">${i+1}</td><td class="nm"><button class="tg" aria-expanded="${openS.has(r)}">${esc(r.name)}${r.aff?' †':''}</button></td><td class="tm">${esc(D.teams[r.t][0])}</td><td class="n hide-s">${r.gp}</td><td class="n">${r.g}</td><td class="n">${r.a}</td><td class="n p">${r.p}</td><td class="n hide-s">${r.ppg.toFixed(2)}</td></tr>`+(openS.has(r)?`<tr class="det"><td colspan="8">${slog(r)}</td></tr>`:'')).join('');
+  document.getElementById('tb').innerHTML=list.map((r,i)=>`<tr class="row${openS.has(r)?' open':''}" data-i="${rows.indexOf(r)}"><td class="rk">${i+1}</td><td class="nm"><button class="tg" aria-expanded="${openS.has(r)}">${esc(r.name)}${r.aff?' †':''}</button></td><td class="tm">${esc(D.teams[r.t][0])}</td><td class="n hide-s">${r.gp}</td><td class="n">${r.g}</td><td class="n">${r.a}</td><td class="n p">${r.p}</td><td class="n hide-s">${r.ppg.toFixed(2)}</td></tr>`+(openS.has(r)?`<tr class="det"><td colspan="8">${slog(r)}</td></tr>`:'')).join('');
   document.getElementById('count').textContent=list.length+' players';
   gdraw();
 }
@@ -125,7 +123,7 @@ function gdraw(){
   let list=goalies.filter(r=>(team<0||r.t===team)&&(!q||r.name.toLowerCase().includes(q)));
   const val=r=>gk==='t'?D.teams[r.t][0]:r[gk];
   list.sort((x,y)=>{const a=val(x),b=val(y);let d=typeof a==='string'?a.localeCompare(b):a-b;if(!gasc)d=-d;return d||(x.gaa-y.gaa)||(y.gp-x.gp)});
-  document.getElementById('gtb').innerHTML=list.length?list.map((r,i)=>`<tr class="row${r.t===OLY?' oly':''}${openG.has(r)?' open':''}" data-i="${goalies.indexOf(r)}"><td class="rk">${i+1}</td><td class="nm"><button class="tg" aria-expanded="${openG.has(r)}">${esc(r.name)}</button></td><td class="tm">${esc(D.teams[r.t][0])}</td><td class="n">${r.gp}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td class="n">${r.ti}</td><td class="n hide-s">${r.so}</td><td class="n">${r.ga}</td><td class="n p">${r.gaa.toFixed(2)}</td></tr>`+(openG.has(r)?`<tr class="det"><td colspan="10">${glog(r)}</td></tr>`:'')).join(''):'<tr><td colspan="10" class="tm">No goalies match.</td></tr>';
+  document.getElementById('gtb').innerHTML=list.length?list.map((r,i)=>`<tr class="row${openG.has(r)?' open':''}" data-i="${goalies.indexOf(r)}"><td class="rk">${i+1}</td><td class="nm"><button class="tg" aria-expanded="${openG.has(r)}">${esc(r.name)}</button></td><td class="tm">${esc(D.teams[r.t][0])}</td><td class="n">${r.gp}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td class="n">${r.ti}</td><td class="n hide-s">${r.so}</td><td class="n">${r.ga}</td><td class="n p">${r.gaa.toFixed(2)}</td></tr>`+(openG.has(r)?`<tr class="det"><td colspan="10">${glog(r)}</td></tr>`:'')).join(''):'<tr><td colspan="10" class="tm">No goalies match.</td></tr>';
 }
 
 draw();
