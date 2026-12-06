@@ -1,12 +1,11 @@
-# LHGM U15 AA player stats
+# LHGM player stats
 
 Builds `index.html`: skater points, goalie records and per-player game logs for the
-Ligue de hockey du Grand Montréal U15 AA league season (tournaments and exhibitions excluded).
+Ligue de hockey du Grand Montréal league season (tournaments and exhibitions excluded).
 
 ## Regenerate
 
 ```sh
-cd ~/src/github.com/aamyot/lhgm-u15aa
 ./build.py
 ```
 
@@ -26,7 +25,7 @@ and it gets rebuilt every day after that. To stop publishing a league, delete it
 One-time setup: repo Settings → Pages → Source: "GitHub Actions". If the API key changes,
 add the new one as a repo secret named `SPORDLE_KEY`.
 
-Claude artifact: ask Claude: "republish ~/src/github.com/aamyot/lhgm-u15aa/index.html to the U15 AA Player Stats artifact"
+Claude artifact: ask Claude: "republish ~/src/github.com/aamyot/lhgm/index.html to the U15 AA Player Stats artifact"
 (https://claude.ai/artifact/RriP8zskFBtFJpZuQXmeWw).
 
 ## If Spordle refuses the key
