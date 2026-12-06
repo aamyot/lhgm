@@ -18,7 +18,7 @@ SCHEDULE_ID = 198707          # LHGM "Under 15 AA" league schedule, 2026-27
 API = "https://pub-api.play.spordle.com/api/sp"
 # Public key the page.spordle.com website sends with every request.
 # If requests start failing with "Invalid Permissions", run: node get_key.js
-KEY = os.environ.get("SPORDLE_KEY", "f08ed9064e3cdc382e6abb305ff543d0150fb52f")
+KEY = os.environ.get("SPORDLE_KEY") or "f08ed9064e3cdc382e6abb305ff543d0150fb52f"
 HEADERS = {"authorization": f"API-Key {KEY}", "referer": "https://page.spordle.com/",
            "x-page-type": "LEAGUE", "accept": "application/json", "user-agent": "Mozilla/5.0"}
 

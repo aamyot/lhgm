@@ -18,7 +18,12 @@ machine can't make HTTPS connections because its openssl library is missing.
 
 ## Update the published page
 
-Ask Claude: "republish ~/src/github.com/aamyot/lhgm-u15aa/index.html to the U15 AA Player Stats artifact"
+GitHub Pages: `.github/workflows/pages.yml` runs `build.py` and publishes `index.html`
+on every push to `main`, daily at 10:00 UTC, and on demand (Actions tab → "Run workflow").
+One-time setup: repo Settings → Pages → Source: "GitHub Actions". If the API key changes,
+add the new one as a repo secret named `SPORDLE_KEY`.
+
+Claude artifact: ask Claude: "republish ~/src/github.com/aamyot/lhgm-u15aa/index.html to the U15 AA Player Stats artifact"
 (https://claude.ai/artifact/RriP8zskFBtFJpZuQXmeWw).
 
 ## If Spordle refuses the key
